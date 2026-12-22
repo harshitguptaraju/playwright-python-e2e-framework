@@ -1,0 +1,121 @@
+# 🎭 Playwright Python E2E Test Automation Framework
+
+[![Playwright E2E Tests](https://github.com<your-username>/playwright-python-e2e-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com<your-username>/playwright-python-e2e-framework/actions/workflows/playwright.yml)
+![Python](https://shields.io)
+![Playwright](https://shields.io)
+![Pytest](https://shields.io)
+
+A scalable, production-grade End-to-End (E2E) test automation framework built using **Python**, **Playwright**, and **Pytest**. Designed following the **Page Object Model (POM)** design pattern, this framework supports parallel execution, rich Allure reporting, automatic failure diagnostics, and seamless CI/CD integration via GitHub Actions.
+
+---
+
+## 🚀 Key Features
+
+* **Page Object Model (POM):** Clean separation of page locators, actions, and test assertions for high maintainability.
+* **Parallel Execution:** Powered by `pytest-xdist` to run test suites concurrently across multiple workers.
+* **Rich Reporting & Debugging:** Integrated with **Allure Reports** featuring automatic full-page screenshots and **Playwright Trace Viewer** artifacts on test failures.
+* **Data-Driven Testing:** Supports parameterized test execution via Pytest markers (`@pytest.mark.parametrize`) and external JSON/env configurations.
+* **CI/CD Ready:** Pre-configured **GitHub Actions** workflow for automated headless execution on every push and pull request.
+
+---
+
+## 🛠️ Tech Stack
+
+| Component | Technology |
+| :--- | :--- |
+| **Language** | Python 3.11+ |
+| **Automation Engine** | Playwright (Sync API) |
+| **Test Runner** | Pytest |
+| **Parallelism** | `pytest-xdist` |
+| **Reporting** | Allure Framework |
+| **CI/CD** | GitHub Actions |
+
+---
+
+## 📁 Project Architecture
+
+```text
+playwright-python-e2e-framework/
+├── .github/
+│   └── workflows/
+│       └── playwright.yml      # GitHub Actions CI/CD pipeline
+├── config/
+│   └── config.py               # Environment variables & base URLs
+├── pages/
+│   ├── base_page.py            # Reusable wrapper methods & assertions
+│   ├── login_page.py           # Login page objects & interactions
+│   └── inventory_page.py       # Product catalog & cart page objects
+├── tests/
+│   ├── test_login.py           # Authentication & negative test cases
+│   └── test_e2e_checkout.py    # End-to-End user journey tests
+├── utils/
+│   └── test_data.json          # External test data payloads
+├── conftest.py                 # Pytest fixtures, hooks & failure capture
+├── pytest.ini                  # Pytest CLI flags & custom markers
+└── requirements.txt            # Project dependencies
+```
+
+---
+
+## ⚙️ Prerequisites & Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com<your-username>/playwright-python-e2e-framework.git
+   cd playwright-python-e2e-framework
+   ```
+
+2. **Create and activate a virtual environment:**
+   ```bash
+   python -m venv venv
+   # Windows:
+   venv\Scripts\activate
+   # macOS/Linux:
+   source venv/bin/activate
+   ```
+
+3. **Install dependencies and Playwright browsers:**
+   ```bash
+   pip install -r requirements.txt
+   playwright install
+   ```
+
+---
+
+## ▶️ Running Tests
+
+* **Run all tests in parallel (Headless):**
+  ```bash
+  pytest -n auto --headed=false
+  ```
+
+* **Run specific test suites using markers:**
+  ```bash
+  pytest -m smoke
+  pytest -m regression
+  ```
+
+* **Run tests on a specific browser (Chromium, Firefox, WebKit):**
+  ```bash
+  pytest --browser firefox
+  ```
+
+---
+
+## 📊 Viewing Reports & Traces
+
+* **Generate and open Allure Report locally:**
+  ```bash
+  allure serve allure-results
+  ```
+
+* **Inspect Playwright Trace on failure:**
+  ```bash
+  playwright show-trace test-results/<trace-folder>/trace.zip
+  ```
+
+---
+
+## 🤝 Author
+
+* **Your Name** – [LinkedIn](https://linkedin.com<your-profile>) | [GitHub](https://github.com<your-username>)

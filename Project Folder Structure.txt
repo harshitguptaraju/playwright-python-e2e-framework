@@ -1,0 +1,221 @@
+1. Project Folder Structure:
+
+playwright-python-e2e-framework/
+├── .github/
+│   └── workflows/
+│       └── playwright.yml      # CI/CD Pipeline
+├── config/
+│   └── config.py               # Environment URLs & credentials
+├── pages/
+│   ├── base_page.py            # Common Playwright actions (click, fill, wait)
+│   ├── login_page.py           # Login page locators & methods
+│   └── inventory_page.py       # Products/Cart page locators & methods
+├── tests/
+│   ├── test_login.py           # Login test cases (positive & negative)
+│   └── test_e2e_checkout.py    # Full End-to-End flow
+├── utils/
+│   └── test_data.json          # External test data
+├── conftest.py                 # Pytest fixtures, Allure screenshots & tracing
+├── pytest.ini                  # Pytest configuration & markers
+└── requirements.txt            # Project dependencies
+
+
+2. Setup Files:
+
+requirements.txt
+
+pytest==8.3.4
+pytest-playwright==0.6.2
+pytest-xdist==3.6.1
+allure-pytest==2.13.5
+python-dotenv==1.0.1
+
+(Terminal mein pip install -r requirements.txt aur playwright install run karein).
+pytest.ini
+
+ini
+
+[pytest]
+addopts = -v --headed --browser chromium --alluredir=allure-results
+markers =
+    smoke: Critical smoke tests
+    regression: Full regression suite
+
+config/config.py
+
+python
+
+import os
+
+class Config:
+    BASE_URL = os.getenv("BASE_URL", "https://saucedemo.com")
+    STANDARD_USER = os.getenv("STANDARD_USER", "standard_user")
+    PASSWORD = os.getenv("PASSWORD", "secret_sauce")
+
+
+3. Core Framework (conftest.py)
+
+Yeh file browser launch, Allure reporting ke liye failure par screenshot attach karna, aur Playwright Trace capture karna handle karti hai.
+
+python
+
+import pytest
+import allure
+from playwright.sync_api import Page
+from config.config import Config
+
+@pytest.fixture(scope="function")
+def setup_page(page: Page):
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    page.goto(Config.BASE_URL)
+    yield page
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    if rep.when == "call" and rep.failed:
+        page = item.funcargs.get("page")
+        if page:
+            screenshot = page.screenshot(full_page=True)
+            allure.attach(
+                screenshot,
+                name="Failure_Screenshot",
+                attachment_type=allure.attachment_type.PNG
+            )
+
+
+
+
+4. Page Object Model (pages/)
+
+pages/base_page.py
+
+python
+
+from playwright.sync_api import Page, expect
+
+class BasePage:
+    def __init__(self, page: Page):
+        self.page = page
+
+    def click(self, locator):
+        locator.click()
+
+    def fill(self, locator, text: str):
+        locator.fill(text)
+
+    def assert_url_contains(self, text: str):
+        expect(self.page).to_have_url(f"*{text}*")
+
+pages/login_page.py
+
+python
+
+from pages.base_page import BasePage
+
+class LoginPage(BasePage):
+    def __init__(self, page):
+        super().__init__(page)
+        self.username_input = page.get_by_placeholder("Username")
+        self.password_input = page.get_by_placeholder("Password")
+        self.login_button = page.get_by_role("button", name="Login")
+        self.error_message = page.locator("[data-test='error']")
+
+    def login(self, username: str, password: str):
+        self.fill(self.username_input, username)
+        self.fill(self.password_input, password)
+        self.click(self.login_button)
+
+pages/inventory_page.py
+
+python
+
+from pages.base_page import BasePage
+from playwright.sync_api import expect
+
+class InventoryPage(BasePage):
+    def __init__(self, page):
+        super().__init__(page)
+        self.page_title = page.locator(".title")
+        self.backpack_add_btn = page.locator("[data-test='add-to-cart-sauce-labs-backpack']")
+        self.cart_badge = page.locator(".shopping_cart_badge")
+
+    def verify_loaded(self):
+        expect(self.page_title).to_have_text("Products")
+
+    def add_backpack_to_cart(self):
+        self.click(self.backpack_add_btn)
+        expect(self.cart_badge).to_have_text("1")
+
+
+
+5. Test Cases (tests/)
+
+tests/test_login.py
+
+python
+
+import pytest
+import allure
+from pages.login_page import LoginPage
+from pages.inventory_page import InventoryPage
+from config.config import Config
+
+@allure.feature("Authentication")
+@pytest.mark.smoke
+def test_valid_login(setup_page):
+    login_page = LoginPage(setup_page)
+    inventory_page = InventoryPage(setup_page)
+
+    login_page.login(Config.STANDARD_USER, Config.PASSWORD)
+    inventory_page.verify_loaded()
+
+@allure.feature("Authentication")
+@pytest.mark.regression
+@pytest.mark.parametrize("username,password,expected_error", [
+    ("locked_out_user", "secret_sauce", "Sorry, this user has been locked out."),
+    ("invalid_user", "wrong_pass", "Username and password do not match"),
+])
+def test_invalid_login(setup_page, username, password, expected_error):
+    login_page = LoginPage(setup_page)
+    login_page.login(username, password)
+    assert expected_error in login_page.error_message.inner_text()
+
+
+
+6. CI/CD Pipeline (.github/workflows/playwright.yml)
+
+Yeh file GitHub par har code push ke baad automatically tests run karegi:
+yaml
+name: Playwright E2E Tests
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+      - name: Run Pytest in Parallel
+        run: pytest -n auto --headed=false --tracing=retain-on-failure
+      - name: Upload Test Traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+
+
+Execution Commands
+
+1. Parallel Tests Chalane Ke Liye: pytest -n auto
+2. Sirf Smoke Tests Chalane Ke Liye: pytest -m smoke
+3. Allure Report Dekhne Ke Liye: allure serve allure-results
