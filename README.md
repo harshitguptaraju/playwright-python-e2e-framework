@@ -156,4 +156,4 @@ playwright-python-e2e-framework/
 
 ## 🤝 Author
 
-* **Your Name** – [LinkedIn](https://linkedin.com<your-profile>) | [GitHub](https://github.com<your-username>)
+* **Your Name** – [LinkedIn]([(https://www.linkedin.com/in/harshit-gupta-a01734423/))] | [GitHub]([(https://github.com/harshitguptaraju))]
